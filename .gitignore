@@ -1,0 +1,15 @@
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Written while running: revenue figures, project ids, the last sale
+state.json
+day.json
+*.log
+
+# Generated or personal files
+/preview/
+/sounds/
+__pycache__/
+.DS_Store
