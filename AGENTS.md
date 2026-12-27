@@ -37,7 +37,7 @@ Run everything below from the project folder.
    address.
 4. **Ask about preferences**, or keep the defaults, and set them in `.env` before the key goes in:
    - `SOUND`: `both`, `computer`, `buzzer` or `off`
-   - `THEME`: `dark`, `ocean`, `sunset`, `grape`, `forest`, `night` or `sky`
+   - `THEME`: `grape` (purple, the default), `dark`, `ocean`, `sunset`, `forest`, `night` or `sky`
    - `QUIET_HOURS`: no sound during these hours, for example `23-8`
    - `SALE_SOURCE`: suggest `poll`. `webhook` also shows the buyer's country and the product, but
      needs a public address: see "Webhook setup" in the README, and do it after everything else works.

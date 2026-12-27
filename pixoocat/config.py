@@ -31,11 +31,11 @@ class Config:
     rc_names: str = ""              # blank, or one short name per key: shown on the sale screen
     currency: str = "USD"
     poll_seconds: int = 30
-    theme: str = "dark"             # dark | ocean | sunset | grape | forest | night | sky
+    theme: str = "grape"            # dark | ocean | sunset | grape (purple) | forest | night | sky
     night_theme: str = ""           # the theme during QUIET_HOURS, while the cat sleeps; blank: same as THEME
     hour24: bool = True
     last_sale_page: bool = False    # alternate each minute with a page showing the last sale and its flag
-    transport: str = "still"        # still: one still picture a minute (short loading blink)
+    transport: str = "animated"     # still: one still picture a minute (short loading blink)
                                     # frames: a 4-frame looping animation a minute (about 6 s loading)
                                     # animated: a looping cat sent once; the Pixoo draws the clock and
                                     #           the numbers as text on top (no loading each minute)

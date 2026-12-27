@@ -11,7 +11,8 @@ An unofficial hobby project, not affiliated with or endorsed by Divoom or Revenu
 - Bottom: a big cat, and next to it 28-day revenue and active users (active subscriptions if
   RevenueCat returns no user count).
 - On a sale: jingle, buzzer, hopping cat, coins, amount, flag.
-- `LAST_SALE_PAGE=1` adds a second page, alternating each minute, with the last sale and its flag (`still` and `frames` modes only).
+- `LAST_SALE_PAGE=1` adds a second page, alternating each minute, with the last sale and its flag
+  (only with `TRANSPORT=still` or `frames`).
 
 <img src="docs/sale.gif" width="320" alt="Animated sale celebration: a hopping cat, coins, the amount and the buyer's flag">
 
@@ -102,8 +103,8 @@ finds the port could control the display.
 
 ![Six themes: dark, ocean, sunset, grape, forest and night](docs/themes.png)
 
-`THEME=dark` (black), `ocean`, `sunset`, `grape`, `forest`, or `sky`, which follows the time of
-day (night with stars, dawn, daytime blue, dusk).
+`THEME=grape` (purple, the default), `dark` (black), `ocean`, `sunset`, `forest`, or `sky`, which
+follows the time of day (night with stars, dawn, daytime blue, dusk).
 
 `NIGHT_THEME` sets a different theme for the quiet hours, while the cat sleeps: for example
 `THEME=grape` with `NIGHT_THEME=night` shows grape by day and the starry night from 23:00 to
@@ -173,21 +174,21 @@ service; set `MAC_SOUND=/path/to/file` to use your own sound. `QUIET_HOURS=23-8`
 
 ## Things worth knowing
 
-- `TRANSPORT=still` (default): once a minute the service clears the display and sends one still
+- `TRANSPORT=animated` (default): a looping cat (tail swish and a blink) uploaded once. The clock and the
+  three numbers are text the Pixoo draws on top in its own fonts (`CLOCK_FONT`, `VALUE_FONT`,
+  0-7), so they change with no upload and no loading screen. The loading screen shows only when
+  the picture itself changes: at start, at a sale, when the cat falls asleep or wakes, at
+  midnight, and every `REFRESH_MINUTES` (default 60, which also repairs the face if the Pixoo
+  restarted or was switched to another face). Every picture in this mode is an animation, never a
+  single still frame: see the [device notes](docs/pixoo-notes.md). Switching to `still` may restart the
+  Pixoo once; the service retries by itself.
+- `TRANSPORT=still`: once a minute the service clears the display and sends one still
   picture. The cat changes pose and the stats page changes each minute, and the cat sleeps during
   `QUIET_HOURS`. A celebration is a two-frame loop (the cat hops) that is up about 3 seconds
   after the sale.
 - `TRANSPORT=frames`: a 4-frame looping animation (tail swish), re-sent every minute. The Pixoo
   shows its loading screen until the last frame arrives (about 1.4 s per frame on hardware 96),
   and a celebration is the full 8-frame animation after about 11 seconds of loading.
-- `TRANSPORT=animated`: a looping cat (tail swish and a blink) uploaded once. The clock and the
-  three numbers are text the Pixoo draws on top in its own fonts (`CLOCK_FONT`, `VALUE_FONT`,
-  0-7), so they change with no upload and no loading screen. The loading screen shows only when
-  the picture itself changes: at start, at a sale, when the cat falls asleep or wakes, at
-  midnight, and every `REFRESH_MINUTES` (default 60, which also repairs the face if the Pixoo
-  restarted or was switched to another face). Every picture in this mode is an animation, never a
-  single still frame: see the [device notes](docs/pixoo-notes.md). Switching back to `still` may restart the
-  Pixoo once; the service retries by itself.
 - "TODAY" counts from local midnight (`TODAY_FROM=local`, the default). RevenueCat only reports
   whole UTC days, so the service notes the figure of the UTC day in progress at local midnight
   (kept in `day.json`) and shows everything since. If it was not running in the 10 minutes before

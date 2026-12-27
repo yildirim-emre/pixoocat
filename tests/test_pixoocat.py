@@ -226,5 +226,13 @@ class Settings(unittest.TestCase):
         self.assertEqual(short_name("Tidepool: Surf Forecast"), "TIDEPOOL")
 
 
+class Defaults(unittest.TestCase):
+    def test_the_example_settings_are_the_defaults(self):
+        with mock.patch.dict("os.environ", clear=True):
+            example = Config.load(Path(__file__).resolve().parent.parent / ".env.example")
+        self.assertEqual(example, Config())
+        self.assertEqual((example.theme, example.transport), ("grape", "animated"))
+
+
 if __name__ == "__main__":
     unittest.main()
