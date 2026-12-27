@@ -1,0 +1,15 @@
+{
+  "domain": "pixoocat",
+  "name": "Pixoocat",
+  "after_dependencies": ["cloud"],
+  "codeowners": ["@yildirim-emre"],
+  "config_flow": true,
+  "dependencies": ["webhook"],
+  "documentation": "https://github.com/yildirim-emre/pixoocat",
+  "integration_type": "device",
+  "iot_class": "cloud_polling",
+  "issue_tracker": "https://github.com/yildirim-emre/pixoocat/issues",
+  "loggers": ["pixoocat"],
+  "requirements": [],
+  "version": "0.2.0"
+}

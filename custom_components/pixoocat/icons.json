@@ -1,0 +1,11 @@
+{
+  "entity": {
+    "button": { "test_celebration": { "default": "mdi:party-popper" } },
+    "event": { "sale": { "default": "mdi:cash-register" } },
+    "sensor": {
+      "active_users": { "default": "mdi:account-group" },
+      "active_subscriptions": { "default": "mdi:autorenew" },
+      "active_trials": { "default": "mdi:timer-sand" }
+    }
+  }
+}

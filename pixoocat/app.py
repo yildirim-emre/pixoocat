@@ -86,8 +86,12 @@ def _token(value):
 
 
 class App:
-    def __init__(self, cfg, pixoo, source):
-        self.cfg, self.pixoo, self.source = cfg, pixoo, source
+    def __init__(self, cfg, pixoo, source, folder=None, tz=None):
+        """`folder`: where the last sale and the day's figure are kept (default: the project folder).
+        `tz`: the time zone of the clock and of TODAY (default: this computer's)."""
+        self.cfg, self.pixoo, self.source, self.tz = cfg, pixoo, source, tz
+        self.state_file = folder / "state.json" if folder else STATE_FILE
+        self.day_file = folder / "day.json" if folder else DAY_FILE
         self.stats = Stats(currency=cfg.currency)
         self.last_sale = self._load_last_sale()
         self.lock = threading.Lock()
@@ -110,11 +114,24 @@ class App:
         self._baseline = self._load_baseline()  # {"local_day", "utc_day", "values"}: see today_total
         self._last_poll = None              # (time, UTC day, {project: revenue}) of the last good poll
         self._earlier = None                # (time, UTC day, {project: revenue}): the finished day today began in
+        self.poller = None                  # the thread that asks RevenueCat, once run() has started
+
+    def local_now(self):
+        """The local time to show, without a time zone attached."""
+        return datetime.now(self.tz).replace(tzinfo=None)
+
+    def _aware_now(self):
+        return datetime.now(self.tz) if self.tz else datetime.now().astimezone()
+
+    def _midnight(self, now):
+        """Local midnight of the day `now` is in, with its own UTC offset (clocks may change that day)."""
+        midnight = datetime(now.year, now.month, now.day, tzinfo=self.tz)
+        return midnight if self.tz else midnight.astimezone()
 
     # ---- RevenueCat polling ---------------------------------------------------------------
 
     def poll_once(self, now=None):
-        now = now or datetime.now().astimezone()
+        now = now or self._aware_now()
         self._load_app_labels()
         utc_day = now.astimezone(timezone.utc).strftime("%Y-%m-%d")
         parts = self._revenue_parts(utc_day, utc_day)
@@ -188,7 +205,7 @@ class App:
         if self.cfg.today_from != "local":
             return current, "utc:" + utc_day
         local_day = now.strftime("%Y-%m-%d")
-        midnight = datetime(now.year, now.month, now.day).astimezone()
+        midnight = self._midnight(now)
         start = midnight.astimezone(timezone.utc)
         start_day = start.strftime("%Y-%m-%d")
         base = self._baseline
@@ -225,16 +242,16 @@ class App:
 
     def _load_baseline(self):
         try:
-            data = json.loads(DAY_FILE.read_text())
+            data = json.loads(self.day_file.read_text())
             return data if isinstance(data, dict) else None
         except (OSError, ValueError):
             return None
 
     def _save_baseline(self):
         try:
-            DAY_FILE.write_text(json.dumps(self._baseline))
+            self.day_file.write_text(json.dumps(self._baseline))
         except OSError as e:
-            log.warning("could not save %s: %s", DAY_FILE.name, e)
+            log.warning("could not save %s: %s", self.day_file.name, e)
 
     def unexplained_gains(self, now=None):
         """Webhook mode: rises in TODAY that no webhook sale accounted for within FALLBACK_AFTER.
@@ -320,7 +337,7 @@ class App:
                  event.get("product_id"), event.get("country_code"), f"[{label}] " if label else "",
                  "celebrate" if sale else "ignored")
         if sale and self._app_labels and not label:
-            log.info("that sale's app id (%s) is in none of the RevenueCat projects in .env", event.get("app_id"))
+            log.info("that sale's app id (%s) is in none of your RevenueCat projects", event.get("app_id"))
         if sale and self.cfg.sale_source == "webhook":
             if sale.amount:
                 with self.lock:
@@ -418,20 +435,20 @@ class App:
 
     def show_face(self, now=None, stats=None):
         """TRANSPORT=frames: upload a short looping animation for this minute's stats page."""
-        now, stats = now or datetime.now(), stats or self.snapshot()
+        now, stats = now or self.local_now(), stats or self.snapshot()
         frames, ms = render_face(now, stats, self.cfg.hour24, self.cfg.theme_at(now.hour), self._page_sale(), now.minute)
         self.pixoo.push(frames, ms)
 
     def still_frame(self, now=None):
         """TRANSPORT=still: the still picture for this minute."""
-        now = now or datetime.now()
+        now = now or self.local_now()
         return render_minute(now, self.snapshot(), self.cfg.hour24, self.cfg.theme_at(now.hour), self._page_sale(),
                              self.cfg.is_quiet(now.hour))
 
     def show_animated(self, now=None, stats=None):
         """TRANSPORT=animated: upload the looping cat only when it has to change, then update the
         lines of text the Pixoo draws on top (clock and numbers), sending only those that differ."""
-        now, stats = now or datetime.now(), stats or self.snapshot()
+        now, stats = now or self.local_now(), stats or self.snapshot()
         cfg = self.cfg
         asleep = cfg.is_quiet(now.hour)
         theme = cfg.theme_at(now.hour)
@@ -458,7 +475,7 @@ class App:
 
     def play_sound(self):
         cfg = self.cfg
-        if cfg.sound == "off" or cfg.is_quiet(datetime.now().hour):
+        if cfg.sound == "off" or cfg.is_quiet(self.local_now().hour):
             return
         if cfg.sound in ("computer", "mac", "both"):
             try:
@@ -499,19 +516,21 @@ class App:
 
     def _load_last_sale(self):
         try:
-            return Sale(**json.loads(STATE_FILE.read_text())["last_sale"])
+            return Sale(**json.loads(self.state_file.read_text())["last_sale"])
         except (OSError, ValueError, KeyError, TypeError):
             return None
 
     def _save_last_sale(self):
         try:
-            STATE_FILE.write_text(json.dumps({"last_sale": vars(self.last_sale)}))
+            self.state_file.write_text(json.dumps({"last_sale": vars(self.last_sale)}))
         except OSError as e:
             log.warning("could not save state: %s", e)
 
     def run(self):
         self._serve()
-        threading.Thread(target=self._poll_loop, daemon=True).start()
+        if not (self.poller and self.poller.is_alive()):
+            self.poller = threading.Thread(target=self._poll_loop, daemon=True)
+            self.poller.start()
         self.first_poll.wait(15)            # start with real numbers instead of dashes
         mode = self.cfg.transport if self.cfg.transport in ("frames", "animated") else "still"
         shown, logged = None, None
@@ -526,7 +545,7 @@ class App:
                     shown = None
                     self.forget_screen()
                     continue
-                now, stats = datetime.now(), self.snapshot()
+                now, stats = self.local_now(), self.snapshot()
                 if mode == "animated":
                     self.show_animated(now, stats)
                 elif mode == "still":

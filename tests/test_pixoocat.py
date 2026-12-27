@@ -11,6 +11,7 @@ import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
 from unittest import mock
+from zoneinfo import ZoneInfo
 
 from pixoocat import app as app_module
 from pixoocat.app import CREDIT_TTL, FALLBACK_AFTER, LATE_CREDIT_TTL, App, sale_from_event
@@ -147,6 +148,36 @@ class LocalDay(AppTest):
         app = self.app(self.source, today_from="utc")
         self.today(app, 9, 23, 59)
         self.assertEqual(self.today(app, 10, 0, 1), 40.0)
+
+
+class OwnTimeZone(AppTest):
+    """A time zone and folder given to App, as the Home Assistant integration does, win over the computer's."""
+
+    def setUp(self):
+        super().setUp()
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.folder, self.tz = Path(folder.name), ZoneInfo("Asia/Tokyo")
+        self.source = FakeSource({"2026-03-09": 40.0})
+
+    def test_the_day_starts_at_midnight_there(self):
+        app = App(Config(), None, self.source, self.folder, self.tz)
+        for day, hour, minute, more, expected in [(9, 23, 59, 0, None), (10, 0, 1, 0, 0.0), (10, 8, 0, 15.0, 15.0)]:
+            self.source.days["2026-03-09"] += more
+            app.poll_once(datetime(2026, 3, day, hour, minute, tzinfo=self.tz))
+            if expected is not None:
+                self.assertEqual(app.stats.today, expected)
+        self.assertEqual(json.loads((self.folder / "day.json").read_text())["local_day"], "2026-03-10")
+
+    def test_the_clock_shows_the_time_there(self):
+        app = App(Config(), None, self.source, self.folder, self.tz)
+        expected = datetime.now(timezone.utc).astimezone(self.tz).replace(tzinfo=None)
+        self.assertLess(abs((app.local_now() - expected).total_seconds()), 5)
+
+    def test_midnight_on_the_day_the_clocks_change(self):
+        app = App(Config(), None, self.source, self.folder, ZoneInfo("Europe/Berlin"))
+        noon = datetime(2026, 3, 29, 12, tzinfo=ZoneInfo("Europe/Berlin"))
+        self.assertEqual(app._midnight(noon).astimezone(timezone.utc).hour, 23)
 
 
 class WebhookEvents(unittest.TestCase):

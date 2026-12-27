@@ -1,0 +1,173 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "RevenueCat",
+        "description": "In [RevenueCat]({keys_url}), open Project settings, then API keys, and create a **v2 secret key** with the `charts_metrics:overview:read` permission.",
+        "data": {
+          "api_keys": "Secret key",
+          "project_ids": "Project ID",
+          "currency": "Currency"
+        },
+        "data_description": {
+          "api_keys": "For several RevenueCat projects, enter one key per project, separated by commas. The numbers are added up.",
+          "project_ids": "The proj... part of the address of your RevenueCat dashboard. For several projects, enter one per key in the same order."
+        }
+      },
+      "pixoo": {
+        "title": "Pixoo 64",
+        "description": "Choose your Pixoo, or type its IP address. Pixoos are found by asking Divoom's server which devices share your internet address.",
+        "data": {
+          "host": "Pixoo"
+        },
+        "data_description": {
+          "host": "The Divoom app shows the IP address in the device settings. Give the Pixoo a fixed address in your router if it changes."
+        }
+      },
+      "reconfigure": {
+        "title": "Pixoo 64",
+        "description": "Choose your Pixoo, or type its new IP address.",
+        "data": {
+          "host": "Pixoo"
+        }
+      },
+      "reauth_confirm": {
+        "title": "New RevenueCat key",
+        "description": "RevenueCat no longer accepts the key. Create a new v2 secret key in [RevenueCat]({keys_url}) with the `charts_metrics:overview:read` permission.",
+        "data": {
+          "api_keys": "Secret key"
+        },
+        "data_description": {
+          "api_keys": "For several projects, enter one key per project in the same order as before, separated by commas."
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "RevenueCat could not be reached. Try again in a moment.",
+      "invalid_auth": "RevenueCat does not accept this key. It must be a v2 secret key with the charts_metrics:overview:read permission.",
+      "pixoo_not_found": "No Pixoo answers at this address. Check that it is on and on the same network.",
+      "project_count": "Enter one project ID per key, or leave the project IDs empty.",
+      "project_needed": "Enter the project ID: this key may not look it up.",
+      "wrong_project": "RevenueCat does not know this project ID, or the key belongs to another project."
+    },
+    "abort": {
+      "already_configured": "This Pixoo is already set up.",
+      "reauth_successful": "The new key works.",
+      "reconfigure_successful": "The new address works."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Pixoocat settings",
+        "data": {
+          "theme": "Theme",
+          "night_theme": "Theme at night",
+          "display": "Display",
+          "hour24": "24-hour clock",
+          "last_sale_page": "Show the last sale every other minute",
+          "buzzer": "Buzzer at a sale",
+          "quiet_start": "Quiet from (hour)",
+          "quiet_end": "Quiet until (hour)",
+          "celebrate_seconds": "Length of a celebration",
+          "sale_source": "Notice sales by"
+        },
+        "data_description": {
+          "night_theme": "Used during the quiet hours, while the cat sleeps.",
+          "last_sale_page": "Not available with the moving cat that is sent once.",
+          "quiet_start": "The buzzer is silent and the cat sleeps between these hours. Enter the same hour twice for no quiet hours.",
+          "sale_source": "Webhooks are instant and know the country and product, but need a public address for your Home Assistant."
+        }
+      },
+      "webhook": {
+        "title": "Webhook in RevenueCat",
+        "description": "In [RevenueCat]({revenuecat_url}), open Integrations, then Webhooks, and add this address:\n\n`{url}`\n\nKeep it to yourself: anyone who has it could send made-up sales to your Pixoo. For several projects, add it to each of them."
+      }
+    },
+    "abort": {
+      "no_public_address": "Webhooks need a public HTTPS address: Home Assistant Cloud, or an external URL under Settings, System, Network. Nothing was changed."
+    }
+  },
+  "entity": {
+    "button": {
+      "test_celebration": {
+        "name": "Test celebration"
+      }
+    },
+    "event": {
+      "sale": {
+        "name": "Sale",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "sale": "New sale",
+              "renewal": "Renewal",
+              "trial_converted": "Trial converted",
+              "trial_started": "Trial started",
+              "test": "Test"
+            }
+          },
+          "amount": { "name": "Amount" },
+          "currency": { "name": "Currency" },
+          "product": { "name": "Product" },
+          "country": { "name": "Country" },
+          "app": { "name": "App" }
+        }
+      }
+    },
+    "sensor": {
+      "revenue_today": { "name": "Revenue today" },
+      "revenue_28_days": { "name": "Revenue 28 days" },
+      "mrr": { "name": "Monthly recurring revenue" },
+      "active_users": { "name": "Active users" },
+      "active_subscriptions": { "name": "Active subscriptions" },
+      "active_trials": { "name": "Active trials" }
+    }
+  },
+  "selector": {
+    "theme": {
+      "options": {
+        "dark": "Dark",
+        "ocean": "Ocean",
+        "sunset": "Sunset",
+        "grape": "Grape (purple)",
+        "forest": "Forest",
+        "night": "Starry night",
+        "sky": "Sky (follows the time of day)"
+      }
+    },
+    "night_theme": {
+      "options": {
+        "same": "Same as by day",
+        "dark": "Dark",
+        "ocean": "Ocean",
+        "sunset": "Sunset",
+        "grape": "Grape (purple)",
+        "forest": "Forest",
+        "night": "Starry night",
+        "sky": "Sky (follows the time of day)"
+      }
+    },
+    "display": {
+      "options": {
+        "still": "Still picture, new every minute",
+        "animated": "Moving cat, sent once",
+        "frames": "Moving cat, sent every minute (longer loading screen)"
+      }
+    },
+    "buzzer": {
+      "options": {
+        "off": "Off",
+        "fanfare": "Fanfare",
+        "double": "Double beep",
+        "beeps": "Three beeps"
+      }
+    },
+    "sale_source": {
+      "options": {
+        "poll": "Watching today's revenue",
+        "webhook": "RevenueCat webhook"
+      }
+    }
+  }
+}

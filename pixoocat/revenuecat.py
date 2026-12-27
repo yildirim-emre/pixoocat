@@ -11,7 +11,9 @@ BASE = "https://api.revenuecat.com/v2"
 
 
 class RevenueCatError(Exception):
-    pass
+    def __init__(self, message, status=None):
+        super().__init__(message)
+        self.status = status        # the HTTP status, if RevenueCat answered at all
 
 
 class RevenueCat:
@@ -27,7 +29,7 @@ class RevenueCat:
                 return json.loads(res.read().decode("utf-8"))
         except urllib.error.HTTPError as e:
             detail = e.read().decode("utf-8", "replace")[:300]
-            raise RevenueCatError(f"GET {path} -> HTTP {e.code}: {detail}") from e
+            raise RevenueCatError(f"GET {path} -> HTTP {e.code}: {detail}", e.code) from e
         except (OSError, ValueError) as e:
             raise RevenueCatError(f"GET {path} failed: {e}") from e
 

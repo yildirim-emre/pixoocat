@@ -3,6 +3,9 @@
 pixoocat shows RevenueCat numbers on a Divoom Pixoo 64. It is plain Python 3.9+ with no packages to
 install. [README.md](README.md) explains every feature; `.env.example` lists every setting.
 
+If the user runs Home Assistant and wants it there, follow "Home Assistant" in the README instead of
+the steps below. The rules still apply.
+
 If the user asked you to install it, follow "Installing". To change the code, see "Changing the code".
 
 ## Rules
@@ -76,6 +79,8 @@ Finish by telling the user how to change a setting (edit `.env`, then
 
 - Run the tests with `python3 -m unittest discover -s tests`. They need no Pixoo, key or network.
 - Keep to the standard library.
+- `custom_components/pixoocat/engine` is a copy of `pixoocat/`. Never edit it: change the original and
+  run `python3 tools/sync_engine.py`. The integration's tests are in `tests_ha` (see the README).
 - Read [docs/pixoo-notes.md](docs/pixoo-notes.md) before changing how pictures or text are sent:
   some commands make the Pixoo restart.
 - Never commit `.env`, `state.json`, `day.json` or logs.

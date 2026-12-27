@@ -26,6 +26,64 @@ An unofficial hobby project, not affiliated with or endorsed by Divoom or Revenu
   machine: reports are welcome. Windows is untested and has no background service or computer
   sound; `python3 -m pixoocat run` with `SOUND=buzzer` should work.
 
+## Two ways to run it
+
+- **In Home Assistant:** an integration with setup screens, sensors and an event for every sale.
+  See [Home Assistant](#home-assistant).
+- **On its own:** a small background service on a Mac, Raspberry Pi or other Linux machine. See
+  [Setup](#setup).
+
+Use one of them, not both: they would draw over each other on the Pixoo.
+
+## Home Assistant
+
+New, and not yet in the Marketplace's own list, so it has to be added by its link. Needs Home
+Assistant 2026.11 or newer for the steps below.
+
+1. In Home Assistant, open **Settings -> Marketplace -> Add from link**, enter
+   `yildirim-emre/pixoocat` and select **Add**. Home Assistant may ask you to connect GitHub first.
+2. Open Pixoocat in the list, install it, and restart Home Assistant.
+3. Open **Settings -> Devices & services -> Add integration**, search for **Pixoocat**, and enter
+   your RevenueCat key (a **v2 secret key** with the `charts_metrics:overview:read` permission).
+   Your Pixoo is found for you, or type its IP address.
+
+The gear icon on the integration's page has the theme, buzzer, quiet hours and the rest.
+
+You get:
+
+- **Sensors:** revenue today, revenue of the last 28 days, monthly recurring revenue, active users,
+  subscriptions and trials.
+- **A sale event,** `event.pixoocat_sale`, with the amount, currency, and with webhooks the country
+  and product. Its type is `sale`, `renewal`, `trial_converted`, `trial_started` or `test`.
+- **A button** that plays a test celebration.
+
+For example, flash a lamp at every sale:
+
+```yaml
+triggers:
+  - trigger: state
+    entity_id: event.pixoocat_sale
+    not_from: unavailable
+conditions:
+  - condition: state
+    entity_id: event.pixoocat_sale
+    attribute: event_type
+    state: [sale, renewal, trial_converted]
+actions:
+  - action: light.turn_on
+    target:
+      entity_id: light.office
+    data:
+      flash: long
+```
+
+**Instant sales with webhooks:** in the settings, set "Notice sales by" to "RevenueCat webhook". The
+next screen shows the address to enter in RevenueCat. It needs Home Assistant Cloud or your own
+public HTTPS address. The address contains a secret, so keep it to yourself.
+
+The Pixoo's buzzer plays at a sale. The jingle does not, because it plays on the computer that runs
+pixoocat: use the sale event to play a sound on one of your speakers instead.
+
 ## Setup
 
 ### With an AI agent
@@ -200,6 +258,10 @@ service; set `MAC_SOUND=/path/to/file` to use your own sound. `QUIET_HOURS=23-8`
 
 `python3 -m unittest discover -s tests` runs the tests. They need no Pixoo, no RevenueCat key and
 no network.
+
+The Home Assistant integration is in `custom_components/pixoocat`. Its `engine` folder is a copy of
+the code in `pixoocat/`: edit the original, then run `python3 tools/sync_engine.py`. Its own tests
+need Python 3.14: `pip install -r tests_ha/requirements.txt`, then `python -m pytest`.
 
 [docs/pixoo-notes.md](docs/pixoo-notes.md) lists what the Pixoo's local API does and does not do,
 including what made it restart. Read it before changing how pictures are sent.
