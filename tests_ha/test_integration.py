@@ -11,6 +11,7 @@ from homeassistant.config_entries import ConfigEntryState
 from homeassistant.setup import async_setup_component
 
 from custom_components.pixoocat.diagnostics import async_get_config_entry_diagnostics
+from custom_components.pixoocat.engine.config import Config
 from custom_components.pixoocat.engine.revenuecat import RevenueCatError
 
 SALE = "event.pixoocat_sale"
@@ -174,16 +175,22 @@ async def test_a_crash_of_the_watchface_is_not_the_end(hass, entry, pixoo, caplo
     await stop(hass, entry)
 
 
-@pytest.mark.parametrize(("display", "frames"), [(None, 6), ("animated", 6), ("still", 1), ("frames", 4)])
-async def test_every_display_mode_draws(hass, entry, pixoo, display, frames):
+@pytest.mark.parametrize(
+    ("display", "asleep", "frames"),
+    [(None, False, 6), ("animated", False, 6), ("animated", True, 2), ("still", False, 1), ("frames", False, 4)],
+)
+async def test_every_display_mode_draws(hass, entry, pixoo, monkeypatch, display, asleep, frames):
+    # Whether the cat sleeps depends on the hour, and the test must not.
+    monkeypatch.setattr(Config, "is_quiet", lambda self, hour: asleep)
     if display:
         hass.config_entries.async_update_entry(entry, options={"display": display})
     await start(hass, entry)
     await until(hass, lambda: any(c.get("PicNum") == frames for c in pixoo.commands))
-    if frames == 6:
+    animated = display in (None, "animated")
+    if animated:
         await until(hass, lambda: "Draw/SendHttpText" in pixoo.names())
     await stop(hass, entry)
-    assert ("Draw/SendHttpText" in pixoo.names()) == (frames == 6)
+    assert ("Draw/SendHttpText" in pixoo.names()) == animated
 
 
 async def test_removal_cleans_up(hass, entry, pixoo):
