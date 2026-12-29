@@ -37,12 +37,12 @@ Use one of them, not both: they would draw over each other on the Pixoo.
 
 ## Home Assistant
 
-New, and not yet in the Marketplace's own list, so it has to be added by its link. Needs Home
-Assistant 2026.11 or newer for the steps below.
+Pixoocat is in the Home Assistant Marketplace. The steps below need Home Assistant 2026.11 or newer.
 
-1. In Home Assistant, open **Settings -> Marketplace -> Add from link**, enter
-   `yildirim-emre/pixoocat` and select **Add**. Home Assistant may ask you to connect GitHub first.
-2. Open Pixoocat in the list, install it, and restart Home Assistant.
+1. In Home Assistant, open **Settings -> Marketplace** and search for **Pixoocat**. Home Assistant
+   may ask you to connect GitHub first. If it is not in the list yet, select **Add from link** and
+   enter `yildirim-emre/pixoocat`.
+2. Open Pixoocat, install it, and restart Home Assistant.
 3. Open **Settings -> Devices & services -> Add integration**, search for **Pixoocat**, and enter
    your RevenueCat key (a **v2 secret key** with the `charts_metrics:overview:read` permission).
    Your Pixoo is found for you, or type its IP address.
